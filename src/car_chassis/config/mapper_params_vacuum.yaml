@@ -1,0 +1,75 @@
+slam_toolbox:
+  ros__parameters:
+    # 求解器插件
+    solver_plugin: solver_plugins::CeresSolver
+    ceres_linear_solver: SPARSE_NORMAL_CHOLESKY
+    ceres_preconditioner: SCHUR_JACOBI
+    ceres_trust_strategy: LEVENBERG_MARQUARDT
+    ceres_dogleg_type: TRADITIONAL_DOGLEG
+    ceres_loss_function: None
+
+    # ROS 坐标系（和你的 EKF / URDF 对齐）
+    odom_frame: odom
+    map_frame: map
+    base_frame: base_footprint
+    scan_topic: /scan
+    mode: mapping
+
+    # 保存地图的文件名（用 map_saver 或 save_map 服务时会用到）
+    map_file_name: car_world_map
+    map_start_pose: [0.0, 0.0, 0.0]
+    map_start_at_dock: true
+
+    debug_logging: false
+    throttle_scans: 1
+    transform_publish_period: 0.02
+    map_update_interval: 5.0
+    resolution: 0.05
+    max_laser_range: 10.0
+    minimum_time_interval: 0.5
+    transform_timeout: 0.2
+    tf_buffer_duration: 30.0
+    stack_size_to_use: 40000000
+
+    # 通用参数
+    use_scan_matching: true
+    use_scan_barycenter: true
+    # 扫地机专用（2026-12-11）：0.5/0.5 -> 0.2/0.2，每走 0.2 m 或转 0.2 rad 就加一帧扫描。
+    # 扫地机是单线雷达、量程短、车身小，0.5 m 才加一帧时帧间匹配约束太少，定位误差
+    # （|T(map<-odom)·p - p|，odom 为真值）平均 9.8 cm、最大 21.9 cm；改后 1.5 / 9.4 cm。
+    # 数据：同一份 1147 s 录包离线回放五组参数，只有这一项明显有效
+    # （更信任里程计、缩小搜索范围、关回环都基本无变化）。旧车仍用 mapper_params_online_async.yaml。
+    # 2026-12-15 窄口补观测。保留 0.5 s 时间门槛，减小停车前末段被位移门槛丢弃的距离。
+    minimum_travel_distance: 0.06
+    minimum_travel_heading: 0.2
+    scan_buffer_size: 10
+    scan_buffer_maximum_scan_distance: 10.0
+    link_match_minimum_response_fine: 0.1
+    link_scan_maximum_distance: 1.5
+    loop_search_maximum_distance: 3.0
+    do_loop_closing: true
+    loop_match_minimum_chain_size: 10
+    loop_match_maximum_variance_coarse: 3.0
+    loop_match_minimum_response_coarse: 0.35
+    loop_match_minimum_response_fine: 0.45
+
+    # 相关匹配参数
+    correlation_search_space_dimension: 0.5
+    correlation_search_space_resolution: 0.01
+    correlation_search_space_smear_deviation: 0.1
+
+    # 回环检测参数
+    loop_search_space_dimension: 8.0
+    loop_search_space_resolution: 0.05
+    loop_search_space_smear_deviation: 0.03
+
+    # 扫描匹配参数
+    distance_variance_penalty: 0.5
+    angle_variance_penalty: 1.0
+
+    fine_search_angle_offset: 0.00349
+    coarse_search_angle_offset: 0.349
+    coarse_angle_resolution: 0.0349
+    minimum_angle_penalty: 0.9
+    minimum_distance_penalty: 0.5
+    use_response_expansion: true

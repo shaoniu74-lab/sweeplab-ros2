@@ -1,0 +1,626 @@
+<?xml version="1.0"?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com) 
+     Commit Version: 1.6.0-4-g7f85cfe  Build Version: 1.6.7995.38578
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
+<!-- 当前仿真模型：采用 car_chassis.urdf.bak 的详细 STL 外观。
+     雷达扫描原点在 base_footprint (0.025, 0, 0.17)，IMU 在 (0.025, 0, 0.13)。
+     修改几何时同步 gazebo/brain.launch.py、mid360_sim.yaml 与 nav2_params.yaml。 -->
+<robot
+  name="car_chassis">
+  <!-- 轮子中心的投影参考系：里程计的旋转中心，解决 SLAM 漂移 -->
+  <link
+    name="base_footprint">
+    <inertial>
+      <mass
+        value="0.1" />
+      <inertia
+        ixx="0.001"
+        ixy="0"
+        ixz="0"
+        iyy="0.001"
+        iyz="0"
+        izz="0.001" />
+    </inertial>
+  </link>
+
+  <joint
+    name="base_footprint_joint"
+    type="fixed">
+    <parent
+      link="base_footprint" />
+    <child
+      link="base_link" />
+    <!-- base_footprint 在四轮几何中心 (0.275, 0.14) 的地面投影，
+         麦轮旋转/横移应绕车体中心；地面在 z=-0.13 -->
+    <origin
+      xyz="-0.275 -0.14 0.13"
+      rpy="0 0 0" />
+  </joint>
+
+  <link
+    name="base_link">
+    <inertial>
+      <origin
+        xyz="0.30 0.14 -0.04"
+        rpy="0 0 0" />
+      <mass
+        value="1.58973755732479" />
+      <inertia
+        ixx="0.00502736187710907"
+        ixy="4.66133529012153E-05"
+        ixz="4.43100490521682E-05"
+        iyy="0.021564154717495"
+        iyz="-2.90637116112956E-06"
+        izz="0.0170172574274542" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://car_chassis/meshes/base_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0.30 0.14 -0.04"
+        rpy="0 0 0" />
+      <geometry>
+        <box
+          size="0.6 0.44 0.10" />
+      </geometry>
+    </collision>
+  </link>
+
+  <link
+    name="link1">
+    <inertial>
+      <origin
+        xyz="0 -0.025882 0"
+        rpy="0 0 0" />
+      <mass
+        value="0.25834" />
+      <inertia
+        ixx="0.00032397"
+        ixy="4.8984E-10"
+        ixz="-1.8639E-08"
+        iyy="0.00054551"
+        iyz="-3.2707E-10"
+        izz="0.0003239" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://car_chassis/meshes/link1.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="1.570796 0 0" />
+      <geometry>
+        <cylinder
+          radius="0.0635"
+          length="0.04" />
+      </geometry>
+    </collision>
+  </link>
+
+  <joint
+    name="joint1"
+    type="continuous">
+    <origin
+      xyz="0.515 -0.026086 -0.066679"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="link1" />
+    <axis
+      xyz="0 1 0" />
+  </joint>
+
+  <link
+    name="link2">
+    <inertial>
+      <origin
+        xyz="-5.6358E-08 0.030854 6.6746E-07"
+        rpy="0 0 0" />
+      <mass
+        value="0.25841" />
+      <inertia
+        ixx="0.00032404"
+        ixy="-2.808E-10"
+        ixz="9.9526E-09"
+        iyy="0.00054567"
+        iyz="3.7897E-10"
+        izz="0.00032401" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://car_chassis/meshes/link2.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="1.570796 0 0" />
+      <geometry>
+        <cylinder
+          radius="0.0635"
+          length="0.04" />
+      </geometry>
+    </collision>
+  </link>
+
+  <joint
+    name="joint2"
+    type="continuous">
+    <origin
+      xyz="0.515 0.30611 -0.066513"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="link2" />
+    <axis
+      xyz="0 1 0" />
+  </joint>
+
+  <link
+    name="link3">
+    <inertial>
+      <origin
+        xyz="0 -0.025645 0"
+        rpy="0 0 0" />
+      <mass
+        value="0.25841" />
+      <inertia
+        ixx="0.00032404"
+        ixy="1.6747E-10"
+        ixz="9.7545E-09"
+        iyy="0.00054566"
+        iyz="-7.1963E-10"
+        izz="0.00032401" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://car_chassis/meshes/link3.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="1.570796 0 0" />
+      <geometry>
+        <cylinder
+          radius="0.0635"
+          length="0.04" />
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- 后右轮 RR：直接固定在底盘（原万向轮，改麦轮后为主动轮） -->
+  <joint
+    name="joint3"
+    type="continuous">
+    <origin
+      xyz="0.035 -0.026319 -0.066686"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="link3" />
+    <axis
+      xyz="0 1 0" />
+  </joint>
+
+  <link
+    name="link4">
+    <inertial>
+      <origin
+        xyz="-4.0623E-08 0.030251 6.3289E-07"
+        rpy="0 0 0" />
+      <mass
+        value="0.25834" />
+      <inertia
+        ixx="0.00032397"
+        ixy="6.1244E-11"
+        ixz="-1.8941E-08"
+        iyy="0.00054551"
+        iyz="1.4725E-09"
+        izz="0.0003239" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://car_chassis/meshes/link4.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="1.570796 0 0" />
+      <geometry>
+        <cylinder
+          radius="0.0635"
+          length="0.04" />
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- 后左轮 RL：直接固定在底盘（原万向轮，改麦轮后为主动轮） -->
+  <joint
+    name="joint4"
+    type="continuous">
+    <origin
+      xyz="0.035 0.30672 -0.066534"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="link4" />
+    <axis
+      xyz="0 1 0" />
+  </joint>
+
+  <!-- 激光雷达连杆：固定在底盘顶部中央 -->
+  <link
+    name="lidar_link">
+    <inertial>
+      <mass
+        value="0.1" />
+      <inertia
+        ixx="0.0001"
+        ixy="0"
+        ixz="0"
+        iyy="0.0001"
+        iyz="0"
+        izz="0.0001" />
+    </inertial>
+    <visual>
+      <geometry>
+        <cylinder
+          radius="0.03"
+          length="0.06" />
+      </geometry>
+      <material
+        name="grey">
+        <color
+          rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder
+          radius="0.03"
+          length="0.06" />
+      </geometry>
+    </collision>
+  </link>
+
+  <joint
+    name="lidar_joint"
+    type="fixed">
+    <parent
+      link="base_link" />
+    <child
+      link="lidar_link" />
+    <origin
+      xyz="0.3 0.14 0.04"
+      rpy="0 0 0" />
+  </joint>
+
+  <!-- IMU：固定在底盘中心，测偏航角速度，压住轮式里程计的转弯漂移 -->
+  <link
+    name="imu_link">
+    <inertial>
+      <mass
+        value="0.01" />
+      <inertia
+        ixx="0.00001"
+        ixy="0"
+        ixz="0"
+        iyy="0.00001"
+        iyz="0"
+        izz="0.00001" />
+    </inertial>
+    <visual>
+      <geometry>
+        <box
+          size="0.02 0.02 0.02" />
+      </geometry>
+    </visual>
+    <collision>
+      <geometry>
+        <box
+          size="0.02 0.02 0.02" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="imu_joint"
+    type="fixed">
+    <parent
+      link="base_link" />
+    <child
+      link="imu_link" />
+    <origin
+      xyz="0.3 0.14 0.0"
+      rpy="0 0 0" />
+
+  </joint>
+
+  <!-- ===== 真机传感器外参（brain_vision.launch.py 视觉模式用；仿真不引用无影响）=====
+       坐标基准 = base_footprint（真机 = 底盘正中央的地面投影，与 FAST-LIO body_offset 一致）。
+       camera_link（2026-09-24 用户量测）：车头正上方、水平朝前；距底盘中心前向 0.28m，
+         离地 = 轮径0.12(轮顶=底盘上沿) + 高出上沿0.17 = 0.29m；默认左右居中、无俯仰。
+         名字必须是 camera_link：orbbec 驱动按 camera_name+"_link" 广播它到各光学系的 TF。
+         camera_link→color/depth/IR 光学系由驱动用出厂标定发布，这里不用管。
+       livox_frame（10-03 卷尺实测 0.22/0/0.32，见下方 livox_joint_real 注释）：
+         视觉模式下 FAST-LIO 不跑，raw 点云(xfer_format=0)的 frame 需要静态 TF 才能被 p2l 变换。-->
+  <link
+    name="camera_link">
+    <inertial>
+      <mass
+        value="0.1" />
+      <inertia
+        ixx="0.0001"
+        ixy="0"
+        ixz="0"
+        iyy="0.0001"
+        iyz="0"
+        izz="0.0001" />
+    </inertial>
+    <visual>
+      <geometry>
+        <box
+          size="0.06 0.12 0.03" />
+      </geometry>
+    </visual>
+    <collision>
+      <geometry>
+        <box
+          size="0.06 0.12 0.03" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="camera_joint"
+    type="fixed">
+    <parent
+      link="base_footprint" />
+    <child
+      link="camera_link" />
+    <origin
+      xyz="0.28 0.0 0.29"
+      rpy="0 0 0" />
+  </joint>
+
+  <!-- orbbec 光学子树（抄官方 orbbec_description/urdf/gemini_2.urdf.xacro 的数值）。
+       为什么不用驱动自己的 TF：驱动默认只发一次且可能带时间戳（tf_publish_rate=0），
+       rtabmap 按图像时间戳查 TF 时拿不到 → 每对图被 "TF not set" 丢弃 → 里程计死锁
+       （2026-09-24 真机冒烟踩过）。写进 URDF 走 /tf_static（timeless）才稳；
+       相应地在 launch 里给相机驱动传 publish_tf:=false 避免双权威。 -->
+  <link
+    name="camera_depth_frame" />
+  <joint
+    name="camera_depth_joint_real"
+    type="fixed">
+    <parent
+      link="camera_link" />
+    <child
+      link="camera_depth_frame" />
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+  </joint>
+  <link
+    name="camera_depth_optical_frame" />
+  <joint
+    name="camera_depth_optical_joint_real"
+    type="fixed">
+    <parent
+      link="camera_depth_frame" />
+    <child
+      link="camera_depth_optical_frame" />
+    <origin
+      xyz="0 0 0"
+      rpy="-1.5707963267949 0 -1.5707963267949" />
+  </joint>
+  <link
+    name="camera_color_frame" />
+  <joint
+    name="camera_color_joint_real"
+    type="fixed">
+    <parent
+      link="camera_depth_frame" />
+    <child
+      link="camera_color_frame" />
+    <origin
+      xyz="0.0019099999917671084 -0.01400499977171421 4.999999873689376e-06"
+      rpy="0 0 0" />
+  </joint>
+  <link
+    name="camera_color_optical_frame" />
+  <joint
+    name="camera_color_optical_joint_real"
+    type="fixed">
+    <parent
+      link="camera_color_frame" />
+    <child
+      link="camera_color_optical_frame" />
+    <origin
+      xyz="0 0 0"
+      rpy="-1.5707963267949 0 -1.5707963267949" />
+  </joint>
+
+  <!-- 移除前部 Livox 红色圆柱的外形、碰撞体与质量；仅保留坐标系兼容既有外参。
+       当前仿真雷达仍由 lidar_link 上的传感器提供。 -->
+  <link name="livox_frame" />
+  <!-- 10-03 卷尺实测：雷达中心在四轮几何中心正前方 0.22m、离地 0.32m（旧 0.036/0.023/0.126
+       照抄仿真推算、且写的其实是 IMU 位）。此 joint=雷达中心；IMU 位 = (0.231,0.023,0.276)。
+       仅显示/TF 用；真机定位杆臂看 mid360_real.yaml 的 body_offset。 -->
+  <joint
+    name="livox_joint_real"
+    type="fixed">
+    <parent
+      link="base_footprint" />
+    <child
+      link="livox_frame" />
+    <origin
+      xyz="0.22 0.0 0.32"
+      rpy="0 0 0" />
+  </joint>
+  <!-- 与现有扫描/ICP 启动配置兼容：扫描帧别名与详细模型的 lidar_link 重合。 -->
+  <link name="livox_pointcloud_link"/>
+  <joint name="livox_pointcloud_mount_joint" type="fixed">
+    <parent link="lidar_link"/>
+    <child link="livox_pointcloud_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- 麦轮驱动：用力/力矩控制底盘，/odom 读取物理引擎实际位姿。
+       Gazebo 启动参数 plugin_tf:=true 时同时发布 odom -> base_footprint。 -->
+  <gazebo>
+    <plugin name="mecanum_drive" filename="libmecanum_drive_plugin.so">
+      <front_left_joint>joint2</front_left_joint>
+      <front_right_joint>joint1</front_right_joint>
+      <rear_left_joint>joint4</rear_left_joint>
+      <rear_right_joint>joint3</rear_right_joint>
+      <wheel_radius>0.0635</wheel_radius>
+      <wheel_separation_x>0.48</wheel_separation_x>
+      <wheel_separation_y>0.3326</wheel_separation_y>
+      <command_topic>cmd_vel</command_topic>
+      <odometry_topic>odom</odometry_topic>
+      <odometry_frame>odom</odometry_frame>
+      <robot_base_frame>base_footprint</robot_base_frame>
+      <publish_tf>false</publish_tf>
+    </plugin>
+  </gazebo>
+
+  <!-- 3D 激光雷达：模仿 Livox MID360，16 线 360° 扫描，发布点云 /points -->
+  <gazebo reference="lidar_link">
+    <sensor name="lidar" type="ray">
+      <pose>0 0 0 0 0 0</pose>
+      <visualize>false</visualize>
+      <update_rate>20</update_rate>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>360</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159</min_angle>
+            <max_angle>3.14159</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>16</samples>
+            <resolution>1</resolution>
+            <min_angle>-0.2618</min_angle>
+            <max_angle>0.2618</max_angle>
+          </vertical>
+        </scan>
+        <range>
+          <min>0.1</min>
+          <max>10.0</max>
+          <resolution>0.01</resolution>
+        </range>
+      </ray>
+      <plugin name="gazebo_ros_lidar" filename="libgazebo_ros_ray_sensor.so">
+        <ros>
+          <namespace>/</namespace>
+          <remapping>~/out:=points</remapping>
+        </ros>
+        <output_type>sensor_msgs/PointCloud2</output_type>
+        <frame_name>livox_pointcloud_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- IMU 传感器：发布 /imu，给 EKF 提供偏航角速度 -->
+  <gazebo reference="imu_link">
+    <sensor name="imu" type="imu">
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>
+      <imu>
+        <angular_velocity>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>0.0002</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>0.0002</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>0.0002</stddev></noise></z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>0.01</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>0.01</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>0.01</stddev></noise></z>
+        </linear_acceleration>
+      </imu>
+      <plugin name="gazebo_ros_imu" filename="libgazebo_ros_imu_sensor.so">
+        <ros>
+          <namespace>/</namespace>
+          <remapping>~/out:=imu</remapping>
+        </ros>
+        <frame_name>imu_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- 摩擦配置（ODE 引擎下生效）：
+       麦轮为运动学驱动（车身由插件直接施加平面速度），4 轮摩擦归零，
+       轮子只提供法向支撑、不产生切向阻力，否则会抵抗横向移动 -->
+  <gazebo reference="link1">
+    <mu1>0.0</mu1>
+    <mu2>0.0</mu2>
+  </gazebo>
+  <gazebo reference="link2">
+    <mu1>0.0</mu1>
+    <mu2>0.0</mu2>
+  </gazebo>
+  <gazebo reference="link3">
+    <mu1>0.0</mu1>
+    <mu2>0.0</mu2>
+  </gazebo>
+  <gazebo reference="link4">
+    <mu1>0.0</mu1>
+    <mu2>0.0</mu2>
+  </gazebo>
+</robot>

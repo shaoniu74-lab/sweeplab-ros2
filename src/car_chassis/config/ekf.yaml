@@ -1,0 +1,32 @@
+### ekf_filter_node（EKF 卡尔曼滤波，把里程计融合成稳定的 odom->base_link TF）
+ekf_filter_node:
+  ros__parameters:
+    use_sim_time: true
+    frequency: 30.0
+    two_d_mode: true
+    publish_tf: false
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_footprint
+    world_frame: odom
+
+    odom0: odom
+    odom0_config: [false, false, false,    # x, y, z
+                   false, false, false,    # roll, pitch, yaw
+                   true,  false, false,    # vx, vy, vz（用线速度，位置由 EKF 自己积分）
+                   false, false, true,     # vroll, vpitch, vyaw（用里程计的偏航角速度）
+                   false, false, false]    # ax, ay, az
+    odom0_queue_size: 10
+    odom0_differential: false
+    odom0_relative: false
+
+    imu0: imu
+    imu0_config: [false, false, false,    # x, y, z
+                  false, false, false,     # roll, pitch, yaw
+                  false, false, false,     # vx, vy, vz
+                  false, false, false,     # vroll, vpitch, vyaw（暂时禁用，改用里程计偏航）
+                  false, false, false]     # ax, ay, az
+    imu0_queue_size: 10
+    imu0_differential: false
+    imu0_relative: false
+    imu0_remove_gravitational_acceleration: false

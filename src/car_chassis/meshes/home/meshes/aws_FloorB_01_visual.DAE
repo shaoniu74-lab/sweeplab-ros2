@@ -1,0 +1,166 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+  <asset><contributor><author/><authoring_tool>FBX COLLADA exporter</authoring_tool><comments/></contributor><created>2018-10-24T10:15:20Z</created><keywords/><modified>2018-10-24T10:15:20Z</modified><revision/><subject/><title/><unit meter="0.010000" name="centimeter"/><up_axis>Z_UP</up_axis></asset>
+  <library_images>
+    <image id="Map #1-image" name="Map #1"><init_from>../materials/textures/aws_FloorB_01.png</init_from></image>
+  </library_images>
+  <library_materials>
+    <material id="Material #76" name="Material #76">
+      <instance_effect url="#Material #76-fx"/>
+    </material>
+  </library_materials>
+  <library_effects>
+    <effect id="Material #76-fx" name="Material #76">
+      <profile_COMMON>
+        <technique sid="standard">
+          <phong>
+            <emission>
+              <color sid="emission">0.000000  0.000000 0.000000 1.000000</color>
+            </emission>
+            <ambient>
+              <color sid="ambient">0.588000  0.588000 0.588000 1.000000</color>
+            </ambient>
+            <diffuse>
+              <texture texture="Map #1-image" texcoord="CHANNEL0">
+                <extra>
+                  <technique profile="MAYA">
+                    <wrapU sid="wrapU0">TRUE</wrapU>
+                    <wrapV sid="wrapV0">TRUE</wrapV>
+                    <blend_mode>ADD</blend_mode>
+                  </technique>
+                </extra>
+              </texture>
+            </diffuse>
+            <specular>
+              <color sid="specular">0.000000  0.000000 0.000000 1.000000</color>
+            </specular>
+            <shininess>
+              <float sid="shininess">2.000000</float>
+            </shininess>
+            <reflective>
+              <color sid="reflective">0.000000  0.000000 0.000000 1.000000</color>
+            </reflective>
+            <reflectivity>
+              <float sid="reflectivity">1.000000</float>
+            </reflectivity>
+            <transparent opaque="RGB_ZERO">
+              <color sid="transparent">1.000000  1.000000 1.000000 1.000000</color>
+            </transparent>
+            <transparency>
+              <float sid="transparency">0.000000</float>
+            </transparency>
+          </phong>
+        </technique>
+      </profile_COMMON>
+    </effect>
+  </library_effects>
+  <library_geometries>
+    <geometry id="aws_FloorB_01_visual-lib" name="aws_FloorB_01_visualMesh">
+      <mesh>
+        <source id="aws_FloorB_01_visual-POSITION">
+          <float_array id="aws_FloorB_01_visual-POSITION-array" count="36">
+0 -4.3 0
+8.9 -4.3 0
+8.9 0 0
+0 0 0
+8.9 -4.3 0
+12.5 -4.3 0
+12.5 -0.85 0
+8.9 -0.85 0
+5.95 -5.95 0
+11 -5.95 0
+11 -4.3 0
+5.95 -4.3 0
+</float_array>
+          <technique_common>
+            <accessor source="#aws_FloorB_01_visual-POSITION-array" count="12" stride="3">
+              <param name="X" type="float"/>
+              <param name="Y" type="float"/>
+              <param name="Z" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="aws_FloorB_01_visual-Normal0">
+          <float_array id="aws_FloorB_01_visual-Normal0-array" count="36">
+0 0 1
+0 0 1
+0 0 1
+0 0 1
+0 0 1
+0 0 1
+0 0 1
+0 0 1
+0 0 1
+0 0 1
+0 0 1
+0 0 1
+</float_array>
+          <technique_common>
+            <accessor source="#aws_FloorB_01_visual-Normal0-array" count="12" stride="3">
+              <param name="X" type="float"/>
+              <param name="Y" type="float"/>
+              <param name="Z" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="aws_FloorB_01_visual-UV0">
+          <float_array id="aws_FloorB_01_visual-UV0-array" count="24">
+3.38583 0
+3.38583 4.34146
+0 4.34146
+0 0
+3.38583 4.34146
+3.38583 6.09756
+0.669291 6.09756
+0.669291 4.34146
+4.68504 2.90244
+4.68504 5.36585
+3.38583 5.36585
+3.38583 2.90244
+</float_array>
+          <technique_common>
+            <accessor source="#aws_FloorB_01_visual-UV0-array" count="12" stride="2">
+              <param name="S" type="float"/>
+              <param name="T" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="aws_FloorB_01_visual-UV1">
+          <float_array id="aws_FloorB_01_visual-UV1-array" count="24">
+3.38583 0
+3.38583 4.34146
+0 4.34146
+0 0
+3.38583 4.34146
+3.38583 6.09756
+0.669291 6.09756
+0.669291 4.34146
+4.68504 2.90244
+4.68504 5.36585
+3.38583 5.36585
+3.38583 2.90244
+</float_array>
+          <technique_common>
+            <accessor source="#aws_FloorB_01_visual-UV1-array" count="12" stride="2">
+              <param name="S" type="float"/>
+              <param name="T" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <vertices id="aws_FloorB_01_visual-VERTEX">
+          <input semantic="POSITION" source="#aws_FloorB_01_visual-POSITION"/>
+        </vertices>
+        <triangles count="6" material="Material #76"><input semantic="VERTEX" offset="0" source="#aws_FloorB_01_visual-VERTEX"/><input semantic="NORMAL" offset="1" source="#aws_FloorB_01_visual-Normal0"/><input semantic="TEXCOORD" offset="2" set="0" source="#aws_FloorB_01_visual-UV0"/><input semantic="TEXCOORD" offset="3" set="1" source="#aws_FloorB_01_visual-UV1"/><p>0 0 0 0 1 1 1 1 2 2 2 2 0 0 0 0 2 2 2 2 3 3 3 3 4 4 4 4 5 5 5 5 6 6 6 6 4 4 4 4 6 6 6 6 7 7 7 7 8 8 8 8 9 9 9 9 10 10 10 10 8 8 8 8 10 10 10 10 11 11 11 11</p></triangles>
+      </mesh>
+    </geometry>
+  </library_geometries>
+  <library_visual_scenes>
+    <visual_scene id="aws_FloorB_01_visual" name="aws_FloorB_01_visual">
+      <node name="aws_FloorB_01_visual" id="aws_FloorB_01_visual" sid="aws_FloorB_01_visual"><matrix sid="matrix">100.000000 0.000000 0.000000 0.000000 0.000000 100.000000 0.000000 0.000000 0.000000 0.000000 100.000000 0.000000 0.000000 0.000000 0.000000 1.000000</matrix><instance_geometry url="#aws_FloorB_01_visual-lib"><bind_material><technique_common><instance_material symbol="Material #76" target="#Material #76"/></technique_common></bind_material></instance_geometry><extra><technique profile="FCOLLADA"><visibility>1.000000</visibility></technique></extra></node>
+      <extra><technique profile="MAX3D"><frame_rate>30.000000</frame_rate></technique><technique profile="FCOLLADA"><start_time>0.000000</start_time><end_time>3.333333</end_time></technique></extra>
+    </visual_scene>
+  </library_visual_scenes>
+  <scene>
+    <instance_visual_scene url="#aws_FloorB_01_visual"/>
+  </scene>
+</COLLADA>

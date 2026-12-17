@@ -1,0 +1,336 @@
+bt_navigator:
+  ros__parameters:
+    use_sim_time: True
+    global_frame: map
+    robot_base_frame: base_footprint
+    odom_topic: /odom
+    bt_loop_duration: 10
+    default_server_timeout: 20
+    wait_for_service_timeout: 1000
+    action_server_result_timeout: 900.0
+    navigators: ["navigate_to_pose", "navigate_through_poses"]
+    navigate_to_pose:
+      plugin: "nav2_bt_navigator::NavigateToPoseNavigator"
+    navigate_through_poses:
+      plugin: "nav2_bt_navigator::NavigateThroughPosesNavigator"
+    # 'default_nav_through_poses_bt_xml' and 'default_nav_to_pose_bt_xml' are use defaults:
+    # nav2_bt_navigator/navigate_to_pose_w_replanning_and_recovery.xml
+    # nav2_bt_navigator/navigate_through_poses_w_replanning_and_recovery.xml
+    # They can be set here or via a RewrittenYaml remap from a parent launch file to Nav2.
+
+    # plugin_lib_names is used to add custom BT plugins to the executor (vector of strings).
+    # Built-in plugins are added automatically
+    # plugin_lib_names: []
+
+    error_code_names:
+      - compute_path_error_code
+      - follow_path_error_code
+
+controller_server:
+  ros__parameters:
+    use_sim_time: True
+    controller_frequency: 20.0
+    costmap_update_timeout: 0.30
+    min_x_velocity_threshold: 0.001
+    min_y_velocity_threshold: 0.001
+    min_theta_velocity_threshold: 0.001
+    failure_tolerance: 0.3
+    progress_checker_plugins: ["progress_checker"]
+    goal_checker_plugins: ["general_goal_checker"] # "precise_goal_checker"
+    controller_plugins: ["FollowPath"]
+    use_realtime_priority: false
+
+    # Progress checker parameters
+    progress_checker:
+      plugin: "nav2_controller::SimpleProgressChecker"
+      required_movement_radius: 0.3
+      movement_time_allowance: 30.0
+    # Goal checker parameters
+    #precise_goal_checker:
+    #  plugin: "nav2_controller::SimpleGoalChecker"
+    #  xy_goal_tolerance: 0.25
+    #  yaw_goal_tolerance: 0.25
+    #  stateful: True
+    general_goal_checker:
+      stateful: True
+      plugin: "nav2_controller::SimpleGoalChecker"
+      xy_goal_tolerance: 0.4
+      yaw_goal_tolerance: 6.2832   # 2π，忽略朝向（探索只要位置到，不要求车头朝向）
+    FollowPath:
+      # 10-06 突发障碍撞车修复：DWB 每周期只在"当前速度 ± acc×(1/controller_frequency)"的窄窗里采样
+      # （20Hz 下 ω 只能比实测角速度多 0.8×0.05=0.04rad/s），且每条轨迹按恒速外推、不建模"先减速再转"
+      # → 全局路径（绿）突然大角度绕障时，局部轨迹（橙）只能是带着前进惯性的小曲率弧，边走边慢慢扭头，
+      # 车头/侧面扫进障碍。RotationShim 包在 DWB 外层：新路径到达时若车头与路径前方 0.5m 处的夹角
+      # >0.6rad(34°)，先原地转到 <0.2rad 再交还 DWB；小角度弯道不触发，DWB 正常跟线。
+      plugin: "nav2_rotation_shim_controller::RotationShimController"
+      primary_controller: "dwb_core::DWBLocalPlanner"
+      angular_dist_threshold: 0.6
+      angular_disengage_threshold: 0.2
+      forward_sampling_distance: 0.5
+      rotate_to_heading_angular_vel: 0.4   # 原速度的 1/4，与 DWB max_vel_theta 同步
+      max_angular_accel: 0.75             # 与 DWB acc_lim_theta 同步
+      simulate_ahead_time: 1.0               # 原地转身前先查 1s 内 footprint 扫过区域是否碰撞
+      rotate_to_goal_heading: false          # 目标朝向不检查（yaw_goal_tolerance=2π）
+      debug_trajectory_details: True
+      min_vel_x: 0.0   # 10-04 禁倒车：负值会让 DWB 在目标/路径起点在身后时选"倒车贴路径"而不转身；
+                       # 抬到 0 后只能原地旋转（min_speed_theta 0.01 已放行）再正向跟路径
+      # 仿真速度降为原来的 1/4，横移仍只用于微调。
+      min_vel_y: -0.01875
+      max_vel_x: 0.36
+      max_vel_y: 0.01875
+      max_vel_theta: 0.4
+      min_speed_xy: 0.01
+      max_speed_xy: 0.36
+      min_speed_theta: 0.01
+      # 加减速度同步缩至 1/4，保持加速和停车时间。
+      acc_lim_x: 0.5
+      acc_lim_y: 0.5
+      acc_lim_theta: 0.75
+      decel_lim_x: -0.5
+      decel_lim_y: -0.5
+      decel_lim_theta: -0.75
+      vx_samples: 11   # 10-02 高速适配：20×20×20=8000 条轨迹压垮 S100（controller 80% CPU）；砍到 11×5×11=605
+      vy_samples: 5    # y 已掐 ±0.15，5 采样足够
+      vtheta_samples: 11
+      sim_time: 1.0    # 局部轨迹预测时长（秒）
+      linear_granularity: 0.05
+      angular_granularity: 0.025
+      transform_tolerance: 0.2
+      xy_goal_tolerance: 0.25
+      trans_stopped_velocity: 0.05
+      short_circuit_trajectory_evaluation: True
+      stateful: True
+      critics: ["RotateToGoal", "Oscillation", "ObstacleFootprint", "GoalAlign", "PathAlign", "PathDist", "GoalDist"]
+      # 10-03 撞墙修复：BaseObstacle 只查机器人【中心点】格子，硬拒绝仅当中心踩 lethal/内切环(253)。
+      # 本车 footprint 内切半径=0.20m（侧面），车头/尾伸出 0.31m → 中心距墙 0.20~0.31m
+      # 的带里撞墙已既成事实、代价却只是膨胀软代价——DWB 顺着全局路径把鼻子怼进墙（实测 rviz 里
+      # costmap 明明有"盲环记忆"墙，车照样撞）。ObstacleFootprint 对每个轨迹位姿扫完整 footprint 轮廓，
+      # 车身任何部位压 lethal/内切环 = 硬拒绝，正好吃掉盲环记忆数据（插件短名展开 dwb_critics::
+      # ObstacleFootprintCritic，裸节点实测可加载）。scale 语义同旧 BaseObstacle：0.2 让 DWB 主动
+      # 离开 0.7m 膨胀圈（右侧车身离雷达仅 0.36m<盲环 0.45m，贴近即失明）。代价是每轨迹算 ~40 格
+      # 轮廓（旧版每轨迹 1 格），S100 上盯 controller_server CPU，过高再砍 linear_granularity。
+      ObstacleFootprint.scale: 0.2
+      PathAlign.scale: 12.0   # 10-05 蛇形修复：Align 系(角度项)对位姿噪声最敏感，与 PathDist 同权重时最优车头每周期
+      PathAlign.forward_point_distance: 0.4   # 左右翻转→local_plan 跳变+高频修头；降权+前瞻点推远(0.1 在 0.62m 车体内,杠杆放大噪声)
+      # 目标在障碍物正后方时，GoalAlign/GoalDist 会把车头往「穿过障碍物的直线」上拉，
+      # 与 PathAlign/PathDist 冲突，导致车原地缓慢转圈（wz≈0、无平移）。压低目标系 critic，让路径跟随主导。
+      GoalAlign.scale: 2.0
+      GoalAlign.forward_point_distance: 0.4
+      PathDist.scale: 32.0
+      GoalDist.scale: 8.0
+      RotateToGoal.scale: 0.0   # 目标朝向已被 goal_checker 忽略（yaw_goal_tolerance=2π），此 critic 无意义
+      RotateToGoal.slowing_factor: 5.0
+      RotateToGoal.lookahead_time: -1.0
+
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      use_sim_time: True
+      update_frequency: 5.0
+      publish_frequency: 2.0
+      global_frame: odom
+      robot_base_frame: base_footprint
+      rolling_window: true
+      transform_tolerance: 0.5
+      width: 8
+      height: 8
+      resolution: 0.05
+      # 详细模型碰撞体：x=-0.275~0.325、y=±0.22；四周留 1cm 余量。
+      footprint: "[[-0.285, -0.23], [0.335, -0.23], [0.335, 0.23], [-0.285, 0.23]]"
+      publish_footprint: true   # 发布 footprint 给 collision_monitor/backup，否则报 "Current footprint not available"
+      plugins: ["static_layer", "voxel_layer", "inflation_layer"]
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        cost_scaling_factor: 3.0
+        inflation_radius: 0.7
+      voxel_layer:
+        plugin: "nav2_costmap_2d::VoxelLayer"
+        enabled: True
+        publish_voxel_map: True
+        origin_z: -0.1
+        z_resolution: 0.05
+        z_voxels: 16
+        max_obstacle_height: 2.0
+        mark_threshold: 0
+        # 直接使用 Gazebo 原始点云，避免 LaserScan 在 Nav2 中再次投影并等待未来 TF。
+        observation_sources: cloud
+        cloud:
+          topic: /points
+          min_obstacle_height: 0.08
+          max_obstacle_height: 0.52
+          clearing: True
+          marking: True
+          data_type: "PointCloud2"
+          raytrace_max_range: 3.0
+          # 0.45m 内过滤车体自身回波，同时保留此前已记录的近距离障碍。
+          # 标记和清除使用相同盲区，避免把贴近车体的墙擦掉。
+          raytrace_min_range: 0.45
+          obstacle_max_range: 2.5
+          obstacle_min_range: 0.45
+      static_layer:
+        plugin: "nav2_costmap_2d::StaticLayer"
+        map_subscribe_transient_local: True
+      always_send_full_costmap: True
+
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      use_sim_time: True
+      update_frequency: 1.0
+      publish_frequency: 1.0
+      global_frame: map
+      robot_base_frame: base_footprint
+      # 与 local_costmap 使用相同的详细模型车体边界。
+      footprint: "[[-0.285, -0.23], [0.335, -0.23], [0.335, 0.23], [-0.285, 0.23]]"
+      publish_footprint: true
+      resolution: 0.05
+      track_unknown_space: false
+      transform_tolerance: 0.5
+      plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
+      obstacle_layer:
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        enabled: True
+        observation_sources: cloud
+        cloud:
+          topic: /points
+          min_obstacle_height: 0.08
+          max_obstacle_height: 0.52
+          clearing: True
+          marking: True
+          data_type: "PointCloud2"
+          raytrace_max_range: 3.0
+          raytrace_min_range: 0.45   # 同 local_costmap：盲环内不清除已标记障碍（10-01 撞墙修复）
+          obstacle_max_range: 2.5
+          obstacle_min_range: 0.45
+      static_layer:
+        plugin: "nav2_costmap_2d::StaticLayer"
+        map_subscribe_transient_local: True
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        cost_scaling_factor: 3.0
+        inflation_radius: 0.7
+      always_send_full_costmap: True
+
+map_server:
+  ros__parameters:
+    use_sim_time: True
+    yaml_filename: ""  # 在线建图不加载静态地图，单独运行 map_server 时传入地图路径
+
+map_saver:
+  ros__parameters:
+    use_sim_time: True
+    save_map_timeout: 5.0
+    free_thresh_default: 0.25
+    occupied_thresh_default: 0.65
+    map_subscribe_transient_local: True
+
+planner_server:
+  ros__parameters:
+    use_sim_time: True
+    expected_planner_frequency: 20.0
+    planner_plugins: ["GridBased"]
+    costmap_update_timeout: 1.0
+    GridBased:
+      plugin: "nav2_navfn_planner/NavfnPlanner"
+      tolerance: 0.5
+      use_astar: false
+      allow_unknown: true
+
+smoother_server:
+  ros__parameters:
+    use_sim_time: True
+    smoother_plugins: ["simple_smoother"]
+    simple_smoother:
+      plugin: "nav2_smoother::SimpleSmoother"
+      tolerance: 1.0e-10
+      max_its: 1000
+      do_refinement: True
+
+behavior_server:
+  ros__parameters:
+    use_sim_time: True
+    local_costmap_topic: local_costmap/costmap_raw
+    global_costmap_topic: global_costmap/costmap_raw
+    local_footprint_topic: local_costmap/published_footprint
+    global_footprint_topic: global_costmap/published_footprint
+    cycle_frequency: 10.0
+    behavior_plugins: ["spin", "backup", "drive_on_heading", "assisted_teleop", "wait"]
+    spin:
+      plugin: "nav2_behaviors/Spin"
+    backup:
+      plugin: "nav2_behaviors/BackUp"
+    drive_on_heading:
+      plugin: "nav2_behaviors/DriveOnHeading"
+    wait:
+      plugin: "nav2_behaviors/Wait"
+    assisted_teleop:
+      plugin: "nav2_behaviors/AssistedTeleop"
+    local_frame: odom
+    global_frame: map
+    robot_base_frame: base_footprint
+    transform_tolerance: 0.1
+    simulate_ahead_time: 2.0
+    max_rotational_vel: 0.125   # 恢复行为转速同步降为原来的 1/4
+    min_rotational_vel: 0.05
+    rotational_acc_lim: 0.4
+
+waypoint_follower:
+  ros__parameters:
+    use_sim_time: True
+    loop_rate: 20
+    stop_on_failure: false
+    action_server_result_timeout: 900.0
+    waypoint_task_executor_plugin: "wait_at_waypoint"
+    wait_at_waypoint:
+      plugin: "nav2_waypoint_follower::WaitAtWaypoint"
+      enabled: True
+      waypoint_pause_duration: 200
+
+velocity_smoother:
+  ros__parameters:
+    use_sim_time: True
+    smoothing_frequency: 20.0
+    stamp_smoothed_velocity_with_smoothing_time: False
+    scale_velocities: False
+    feedback: "OPEN_LOOP"
+    max_velocity: [0.36, 0.01875, 0.4]   # 原速度的 1/4，与 DWB 同步
+    min_velocity: [0.0, -0.01875, -0.4]   # 禁倒车，与 DWB 下限同步
+    max_accel: [0.5, 0.5, 0.75]          # 与 DWB 加减速度同步
+    max_decel: [-0.5, -0.5, -0.75]
+    odom_topic: "odom"
+    odom_duration: 0.1
+    deadband_velocity: [0.0, 0.0, 0.0]
+    velocity_timeout: 1.0
+
+collision_monitor:
+  ros__parameters:
+    use_sim_time: True
+    base_frame_id: "base_footprint"
+    odom_frame_id: "odom"
+    cmd_vel_in_topic: "cmd_vel_smoothed"
+    cmd_vel_out_topic: "cmd_vel"
+    state_topic: "collision_monitor_state"
+    transform_tolerance: 0.2
+    source_timeout: 1.0
+    base_shift_correction: True
+    stop_pub_timeout: 2.0
+    # Polygons represent zone around the robot for "stop", "slowdown" and "limit" action types,
+    # and robot footprint for "approach" action type.
+    polygons: ["FootprintApproach"]
+    FootprintApproach:
+      type: "polygon"
+      action_type: "approach"
+      footprint_topic: "/local_costmap/published_footprint"
+      time_before_collision: 1.2
+      simulation_time_step: 0.1
+      min_points: 6
+      visualize: False
+      enabled: True
+    observation_sources: ["scan"]
+    scan:
+      type: "scan"
+      topic: "scan"
+      min_height: 0.15
+      max_height: 2.0
+      enabled: True
+
